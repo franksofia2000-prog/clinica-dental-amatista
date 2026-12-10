@@ -42,6 +42,10 @@
     "addressCountry": "ES"
   },
   "geo": { "@type": "GeoCoordinates", "latitude": 39.38851, "longitude": -3.21595 },
+  "openingHoursSpecification": [
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "10:00", "closes": "13:30" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "17:00", "closes": "20:30" }
+  ],
   "areaServed": ["Alcázar de San Juan", "Ciudad Real", "Campo de Criptana", "Herencia", "Pedro Muñoz", "Tomelloso"],
   "medicalSpecialty": ["Dentistry"],
   "founder": { "@type": "Person", "name": "Elena Uriol Navarro", "jobTitle": "Odontóloga", "identifier": "Colegiado 11713" },
@@ -220,6 +224,37 @@
   .map-actions{display:flex;flex-wrap:wrap;gap:10px;padding:14px;background:var(--surface)}
   .attrib{font-size:.75rem;color:var(--muted);padding:0 14px 12px;background:var(--surface)}
   .attrib a{color:var(--muted)}
+  /* Booking / Agenda tu cita */
+  .booking-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+  @media(max-width:900px){.booking-grid{grid-template-columns:1fr}}
+  .cal-card,.book-form{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .cal-head b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.15rem;text-transform:capitalize;text-align:center}
+  .cal-nav{width:42px;height:42px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.25rem;font-weight:800;cursor:pointer;display:grid;place-items:center;font-family:inherit}
+  .cal-nav:hover:not(:disabled){border-color:var(--turq)}
+  .cal-nav:disabled{opacity:.3;cursor:not-allowed}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal-dow{text-align:center;font-size:.78rem;font-weight:800;color:var(--muted);padding:4px 0}
+  .cal-day{aspect-ratio:1;border:0;border-radius:12px;background:var(--surface2);color:var(--ink);font-weight:700;font-size:.95rem;cursor:pointer;font-family:inherit;padding:0}
+  .cal-day:hover:not(:disabled){background:var(--purple-soft)}
+  .cal-day:disabled{opacity:.3;cursor:not-allowed;text-decoration:line-through}
+  .cal-day.today{outline:2px solid var(--turq);outline-offset:-2px}
+  .cal-day.selected{background:var(--purple);color:#fff}
+  .cal-note{font-size:.85rem;color:var(--muted);margin:12px 0 0}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-weight:800;font-size:.9rem;margin-bottom:6px}
+  .field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:.95rem}
+  .field textarea{resize:vertical;min-height:76px}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:3px solid var(--turq);outline-offset:1px}
+  .field input.readonly{background:var(--surface2);font-weight:700}
+  .field.invalid input,.field.invalid select{border-color:#dc2626}
+  .slot-group-label{font-weight:800;font-size:.85rem;color:var(--muted);margin:12px 0 6px}
+  .slots{display:flex;flex-wrap:wrap;gap:8px}
+  .slot{padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit}
+  .slot:hover:not(:disabled){border-color:var(--turq)}
+  .slot.selected{background:var(--turq-d);border-color:var(--turq-d);color:#fff}
+  .slot:disabled{opacity:.32;cursor:not-allowed;text-decoration:line-through}
+  .book-summary{background:var(--surface2);border-radius:12px;padding:12px 14px;font-size:.92rem;font-weight:600;margin-bottom:16px}
   /* Closing */
   .closing{text-align:center}
   .closing h2{font-size:clamp(2rem,4.6vw,3.2rem);max-width:20ch;margin:0 auto 12px}
@@ -248,6 +283,7 @@
       <a href="#resultados">Sonrisas</a>
       <a href="#clinica">La clínica</a>
       <a href="#opiniones">Opiniones</a>
+      <a href="#cita">Agenda tu cita</a>
       <a href="#contacto">Contacto</a>
     </nav>
     <a class="btn btn-purple btn-sm" href="tel:+34663420395">📞 663 420 395</a>
@@ -264,7 +300,7 @@
         <p class="lead">En Clínica Dental AMATISTA cuidamos tu salud bucodental en pleno Alcázar de San Juan: odontología general, implantes, ortodoncia y estética dental, con un plan explicado paso a paso antes de empezar.</p>
         <div class="hero-cta">
           <a class="btn btn-purple" href="tel:+34663420395">Pedir cita · 663 420 395</a>
-          <a class="btn btn-wa" href="https://wa.me/34663420395" target="_blank" rel="noopener">WhatsApp · Citas y consultas</a>
+          <a class="btn btn-wa" href="#cita">Agenda tu cita por WhatsApp</a>
           <a class="btn btn-ghost" href="#tratamientos">Ver tratamientos</a>
         </div>
         <div class="hero-meta">
@@ -440,6 +476,63 @@
     </div>
   </section>
 
+  <!-- AGENDA TU CITA -->
+  <section id="cita" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Agenda tu cita</h2>
+        <p>Elige el día en el calendario y la hora que mejor te venga: al confirmar, se abrirá WhatsApp con tu cita ya escrita y lista para enviar. Abrimos de lunes a viernes, de 10:00 a 13:30 y de 17:00 a 20:30; sábados y domingos la clínica está cerrada.</p>
+      </div>
+      <div class="booking-grid">
+        <div class="cal-card">
+          <div class="cal-head">
+            <button type="button" class="cal-nav" id="calPrev" aria-label="Mes anterior">‹</button>
+            <b id="calTitle">Calendario</b>
+            <button type="button" class="cal-nav" id="calNext" aria-label="Mes siguiente">›</button>
+          </div>
+          <div class="cal-grid" id="calGrid" aria-label="Calendario para elegir el día de la cita"></div>
+          <p class="cal-note">Los sábados y domingos aparecen tachados porque la clínica está cerrada. El año se ajusta solo según la fecha actual: tú solo eliges el día y el mes.</p>
+        </div>
+        <form class="book-form" id="bookForm" novalidate>
+          <div class="field" id="fName">
+            <label for="bkName">Nombre completo</label>
+            <input id="bkName" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre y apellidos" />
+          </div>
+          <div class="field" id="fReason">
+            <label for="bkReason">Motivo o tratamiento</label>
+            <select id="bkReason" name="motivo">
+              <option value="">Elige un motivo…</option>
+              <option>Revisión / primera visita</option>
+              <option>Dolor o urgencia</option>
+              <option>Limpieza dental</option>
+              <option>Implantes dentales</option>
+              <option>Ortodoncia</option>
+              <option>Estética dental / blanqueamiento</option>
+              <option>Endodoncia</option>
+              <option>Prótesis</option>
+              <option>Odontopediatría (niños)</option>
+              <option>Otro motivo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bkDate">Fecha</label>
+            <input id="bkDate" class="readonly" type="text" readonly placeholder="Elige un día en el calendario" aria-readonly="true" />
+          </div>
+          <div class="field">
+            <label id="bkTimeLabel">Hora</label>
+            <div id="bkSlots" role="group" aria-labelledby="bkTimeLabel"></div>
+          </div>
+          <div class="field">
+            <label for="bkNotes">Notas importantes (opcional)</label>
+            <textarea id="bkNotes" name="notas" placeholder="Cuéntanos lo que necesitemos saber antes de tu visita"></textarea>
+          </div>
+          <div class="book-summary" id="bookSummary" aria-live="polite">Tu cita: elige un día en el calendario y una hora para ver el resumen.</div>
+          <button type="submit" class="btn btn-wa" style="width:100%;justify-content:center">Confirmar cita por WhatsApp</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <!-- CONTACTO + MAPA -->
   <section id="contacto">
     <div class="wrap">
@@ -454,7 +547,8 @@
           <div class="cta-stack">
             <a class="btn btn-purple" href="tel:+34663420395">📞 Llamar · 663 420 395</a>
             <a class="btn btn-ghost" href="tel:+34926098226">☎️ Llamar al fijo · 926 098 226</a>
-            <a class="btn btn-wa" href="https://wa.me/34663420395" target="_blank" rel="noopener">WhatsApp · Agendar cita o hacer una consulta</a>
+            <a class="btn btn-wa" href="#cita">Agenda tu cita en el calendario</a>
+            <a class="btn btn-ghost" href="https://wa.me/34663420395" target="_blank" rel="noopener">WhatsApp · Hacer una consulta</a>
             <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&destination=Cl%C3%ADnica%20Dental%20AMATISTA%2C%20Av.%20Herencia%209%2C%2013600%20Alc%C3%A1zar%20de%20San%20Juan" target="_blank" rel="noopener"><svg class="brand-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.9" fill="#fff"/><circle cx="12" cy="9" r="1.55" fill="#4285F4"/></svg> Cómo llegar con Google Maps</a>
           </div>
           <div class="nap">
@@ -492,7 +586,7 @@
       <p>Cuéntanos qué te preocupa de tu boca y te proponemos el camino más sencillo para resolverlo. Sin compromiso y sin letra pequeña.</p>
       <div class="hero-cta">
         <a class="btn btn-purple" href="tel:+34663420395">📞 663 420 395</a>
-        <a class="btn btn-wa" href="https://wa.me/34663420395" target="_blank" rel="noopener">WhatsApp · Pedir cita</a>
+        <a class="btn btn-wa" href="#cita">Agenda tu cita</a>
         <a class="btn btn-white" href="https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica%20Dental%20AMATISTA%2C%20Av.%20Herencia%209%2C%2013600%20Alc%C3%A1zar%20de%20San%20Juan" target="_blank" rel="noopener"><svg class="brand-ic" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><svg class="brand-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.9" fill="#fff"/><circle cx="12" cy="9" r="1.55" fill="#4285F4"/></svg> Déjanos tu reseña en Google Maps</a>
       </div>
       <p style="margin-top:22px;font-size:.92rem">Clínica Dental AMATISTA · Av. Herencia, 9 · Alcázar de San Juan · Elena Uriol Navarro, colegiado 11713</p>
@@ -511,7 +605,7 @@
   </div>
 </footer>
 
-<a class="wa-float" href="https://wa.me/34663420395" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp al 663 420 395 para agendar cita o hacer una consulta">
+<a class="wa-float" href="#cita" aria-label="Ir a Agenda tu cita para reservar por WhatsApp al 663 420 395">
   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.3 7L4.6 28l6.3-1.6c1.5.8 3.3 1.3 5.1 1.3 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.7c-1.6 0-3.2-.4-4.5-1.2l-.3-.2-3.7 1 1-3.6-.2-.4a9.7 9.7 0 0 1-1.5-5.3C6.8 9.5 10.9 5.4 16 5.4S25.2 9.5 25.2 14.9 21.1 24.7 16 24.7zm5.3-7.2c-.3-.1-1.7-.8-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.1-.2.1-.3.2-.6.1a7.9 7.9 0 0 1-4-3.5c-.3-.5.3-.5.7-1.5.1-.2 0-.4 0-.5l-.9-2.1c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.3-.7.3-1.2.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg>
 </a>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -563,6 +657,156 @@
       }, showFallback);
     } else { showFallback(); }
   } catch(e) { showFallback(); }
+
+  // ===== Agenda tu cita: calendario + WhatsApp =====
+  var calGrid = document.getElementById('calGrid');
+  if (calGrid) {
+    var calTitle = document.getElementById('calTitle');
+    var calPrev = document.getElementById('calPrev');
+    var calNext = document.getElementById('calNext');
+    var bkDate = document.getElementById('bkDate');
+    var bkSlots = document.getElementById('bkSlots');
+    var bkSummary = document.getElementById('bookSummary');
+    var toast = document.getElementById('toast');
+    var MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    var DAYS_LONG = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    var MORNING = ['10:00','10:30','11:00','11:30','12:00','12:30','13:00'];
+    var EVENING = ['17:00','17:30','18:00','18:30','19:00','19:30','20:00'];
+    var today = new Date(); today.setHours(0,0,0,0);
+    var firstViewMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    var lastViewMonth = new Date(today.getFullYear(), today.getMonth() + 6, 1);
+    var view = new Date(firstViewMonth.getTime());
+    var selDate = null, selTime = null;
+
+    function fmtLong(d){
+      return DAYS_LONG[d.getDay()] + ', ' + d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' de ' + d.getFullYear();
+    }
+    function showToast(msg){
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(function(){ toast.classList.remove('show'); }, 3800);
+    }
+    function updateSummary(){
+      if (selDate && selTime) bkSummary.textContent = 'Tu cita: ' + fmtLong(selDate) + ' a las ' + selTime + '. Al confirmar se abrirá WhatsApp con el mensaje listo para enviar.';
+      else if (selDate) bkSummary.textContent = 'Día elegido: ' + fmtLong(selDate) + '. Ahora elige una hora.';
+      else bkSummary.textContent = 'Tu cita: elige un día en el calendario y una hora para ver el resumen.';
+    }
+    function renderCalendar(){
+      calTitle.textContent = MONTHS[view.getMonth()] + ' de ' + view.getFullYear();
+      calPrev.disabled = view <= firstViewMonth;
+      calNext.disabled = view >= lastViewMonth;
+      calGrid.innerHTML = '';
+      ['L','M','X','J','V','S','D'].forEach(function(d){
+        var s = document.createElement('span'); s.className = 'cal-dow'; s.textContent = d; calGrid.appendChild(s);
+      });
+      var first = new Date(view.getFullYear(), view.getMonth(), 1);
+      var offset = (first.getDay() + 6) % 7; // semana empezando en lunes
+      var daysInMonth = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+      for (var i = 0; i < offset; i++) calGrid.appendChild(document.createElement('span'));
+      for (var day = 1; day <= daysInMonth; day++) {
+        (function(dayNum){
+          var date = new Date(view.getFullYear(), view.getMonth(), dayNum);
+          var dow = date.getDay();
+          var closed = (dow === 0 || dow === 6); // sábado y domingo cerrado
+          var past = date < today;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day';
+          btn.textContent = dayNum;
+          if (closed || past) {
+            btn.disabled = true;
+            btn.title = closed ? 'Cerrado: sábados y domingos la clínica no abre' : 'Día ya pasado';
+          }
+          if (date.getTime() === today.getTime()) btn.classList.add('today');
+          if (selDate && date.getTime() === selDate.getTime()) btn.classList.add('selected');
+          btn.setAttribute('aria-label', fmtLong(date) + (closed ? ' (cerrado)' : ''));
+          btn.addEventListener('click', function(){ selectDay(date); });
+          calGrid.appendChild(btn);
+        })(day);
+      }
+    }
+    function renderSlots(){
+      bkSlots.innerHTML = '';
+      selTime = null;
+      if (!selDate) {
+        var p = document.createElement('p');
+        p.className = 'cal-note'; p.style.margin = '0';
+        p.textContent = 'Primero elige un día laborable en el calendario y aquí aparecerán las horas disponibles.';
+        bkSlots.appendChild(p);
+        updateSummary();
+        return;
+      }
+      var isToday = selDate.getTime() === today.getTime();
+      var now = new Date();
+      [['Mañana · 10:00–13:30', MORNING], ['Tarde · 17:00–20:30', EVENING]].forEach(function(group){
+        var label = document.createElement('div');
+        label.className = 'slot-group-label';
+        label.textContent = group[0];
+        bkSlots.appendChild(label);
+        var row = document.createElement('div');
+        row.className = 'slots';
+        group[1].forEach(function(t){
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'slot'; b.textContent = t;
+          if (isToday) {
+            var parts = t.split(':');
+            var slotDate = new Date();
+            slotDate.setHours(parseInt(parts[0], 10), parseInt(parts[1], 10), 0, 0);
+            if (slotDate <= now) b.disabled = true;
+          }
+          b.addEventListener('click', function(){
+            bkSlots.querySelectorAll('.slot').forEach(function(s){ s.classList.remove('selected'); });
+            b.classList.add('selected');
+            selTime = t;
+            updateSummary();
+          });
+          row.appendChild(b);
+        });
+        bkSlots.appendChild(row);
+      });
+      updateSummary();
+    }
+    function selectDay(date){
+      selDate = date;
+      bkDate.value = fmtLong(date);
+      renderCalendar();
+      renderSlots();
+    }
+    calPrev.addEventListener('click', function(){
+      view = new Date(view.getFullYear(), view.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    calNext.addEventListener('click', function(){
+      view = new Date(view.getFullYear(), view.getMonth() + 1, 1);
+      renderCalendar();
+    });
+    renderCalendar();
+    renderSlots();
+
+    document.getElementById('bookForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      var name = document.getElementById('bkName').value.trim();
+      var reason = document.getElementById('bkReason').value;
+      var notes = document.getElementById('bkNotes').value.trim();
+      document.getElementById('fName').classList.toggle('invalid', !name);
+      document.getElementById('fReason').classList.toggle('invalid', !reason);
+      if (!name) { showToast('Escribe tu nombre completo para agendar la cita.'); document.getElementById('bkName').focus(); return; }
+      if (!reason) { showToast('Elige el motivo o tratamiento de tu cita.'); document.getElementById('bkReason').focus(); return; }
+      if (!selDate) { showToast('Elige un día en el calendario (de lunes a viernes).'); calGrid.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      if (!selTime) { showToast('Elige una hora dentro del horario de la clínica.'); bkSlots.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      var lines = [
+        'Hola, Clínica Dental AMATISTA. Quiero agendar una cita.',
+        '',
+        'Nombre: ' + name,
+        'Motivo/tratamiento: ' + reason,
+        'Fecha: ' + fmtLong(selDate),
+        'Hora: ' + selTime
+      ];
+      if (notes) lines.push('Notas importantes: ' + notes);
+      window.open('https://wa.me/34663420395?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+    });
+  }
 })();
 </script>
 </body>
